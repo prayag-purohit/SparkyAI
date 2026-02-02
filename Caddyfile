@@ -1,0 +1,20 @@
+{
+    # Replace with your domain (e.g., sparky.duckdns.org) for HTTPS
+    # Or keep as :80 for IP-only access
+    {$SITE_ADDRESS::80}
+}
+
+# Proxy API requests to backend
+handle /api/* {
+    reverse_proxy sparky-server:3010
+}
+
+# Proxy auth requests to backend
+handle /api/auth/* {
+    reverse_proxy sparky-server:3010
+}
+
+# Proxy all other requests to frontend
+handle {
+    reverse_proxy sparky-frontend:80
+}
