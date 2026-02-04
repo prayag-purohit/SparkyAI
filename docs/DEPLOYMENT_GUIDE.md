@@ -51,24 +51,20 @@ The **"Always Free"** tier for the VM (`e2-micro`) is **ONLY** available in thes
 
 ---
 
-## Phase 3: Upload & Setup
+## Phase 3: Server Setup
 
-Since you have the configuration files LOCALLY, we will upload the entire project to the VM directly.
-
-1.  **Open a Terminal on your LOCAL Computer** (Powershell or VS Code terminal).
-2.  **Upload the folder**:
-    ```bash
-    # This copies your local 'SparkyFitness' folder to the VM
-    gcloud compute scp --recurse "c:\Users\praya\OneDrive\Desktop\Sparky\SparkyFitness" sparky-vm:~/ --zone=us-east1-c
-    ```
-3.  **SSH into your VM**:
-    - Go to GCP Console -> Compute Engine -> Click **SSH**.
-4.  **Enter the folder and Setup**:
-    ```bash
-    cd SparkyFitness
-    chmod +x setup_vm.sh deploy.sh backup.sh
-    ./setup_vm.sh
-    ```
+1. **SSH into your VM**: On the GCP Console, click the **SSH** button next to your instance.
+2. **Clone YOUR Repo**:
+   ```bash
+   git clone https://github.com/prayag-purohit/SparkyAI.git
+   cd SparkyAI
+   ```
+3. **Run the Setup Script** ( Installs Docker + Swap File):
+   ```bash
+   chmod +x setup_vm.sh
+   ./setup_vm.sh
+   ```
+   *(Note: You might need to `exit` and SSH back in for Docker permissions to take effect)*
 
 ---
 
@@ -111,3 +107,22 @@ Since you have the configuration files LOCALLY, we will upload the entire projec
   ```
 - **Backup**:
   Run `./backup.sh` (once you create it) to save your database.
+
+---
+
+## Database Management
+
+### ✅ Automatic Initialization
+The app **automatically creates the database structure** on the first launch. You do not need to run manual scripts.
+
+### 🔄 Restoring Existing Data
+If you have a backup file (like `db_schema_backup.sql`):
+1.  **Transfer it to the VM** (Run on your local PC):
+    ```bash
+    gcloud compute scp db_schema_backup.sql sparky-vm:~/SparkyAI/ --zone=us-east1-c
+    ```
+2.  **Import it** (Run on VM):
+    ```bash
+    # Wait for the DB to start (about 30s after deploy)
+    cat db_schema_backup.sql | docker-compose exec -T db psql -U sparky -d sparkyfitness_db
+    ```
